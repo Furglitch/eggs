@@ -2,9 +2,9 @@
   "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY CALAGOPUS PANEL",
   "meta": {
     "version": "PTDL_v2",
-    "update_url": "https://github.com/Furglitch/eggs/raw/refs/heads/main/Marinara-Engine/pterodactyl-marinara-engine.json"
+    "update_url": null
   },
-  "exported_at": "2026-09-11T23:47:12.308Z",
+  "exported_at": "2026-12-11T07:20:08.045Z",
   "name": "Marinara Engine",
   "author": "furglitch.githubsecurity.clustered014@passmail.net",
   "description": "A local, AI-powered chat, roleplay, and game engine built around one idea: you install it, you run it, and it just works. Oh, and don't forget about the part where you have fun! ALSO, HEY, LOOK, IT'S FREE.",
@@ -16,13 +16,13 @@
   "startup": "PORT=${SERVER_PORT} ./start.sh",
   "config": {
     "files": "{}",
-    "startup": "{\"done\":[\"Starting Marinara Engine on\"]}",
+    "startup": "{\"done\":[\"Starting Marinara Engine on\"],\"strip_ansi\":false}",
     "logs": "{}",
     "stop": "^C"
   },
   "scripts": {
     "installation": {
-      "script": "#!/bin/bash\n\necho \"== [Calagopus Installer] -- Installing Dependencies ==\"\napt-get update -y\napt-get install -y curl git\n\necho \"== [Calagopus Installer] -- Configuring Working Directory ==\"\ncd /mnt/server\ngit config --global --add safe.directory /mnt/server\n\necho \"== [Calagopus Installer] -- Cloning Pasta-Devs/Marinara-Engine, ${VERSION:-main} branch ==\"\ngit clone -b \"${VERSION:-main}\" https://github.com/Pasta-Devs/Marinara-Engine.git .\n\necho \"== [Calagopus Installer] -- Generating Admin Secret ==\"\nADMIN_SECRET=$(openssl rand -base64 32)\necho \"!!! CRITICAL !!!\"\necho \"Admin secret below! Make sure to copy this to put it in your panel!\"\necho \"ADMIN_SECRET=$ADMIN_SECRET\"\necho \"ADMIN_SECRET=$ADMIN_SECRET\" >> ./.env\necho \"You can find this in your .env file later if you forget it.\"\n\necho \"== [Calagopus Installer] -- Preparing Executable ==\"\nchmod +x start.sh\n\necho \"== [Calagopus Installer] -- Installation Complete ==\"\n",
+      "script": "#!/bin/bash\nset -euo pipefail\n\necho \"== [Calagopus Installer] -- Installing Dependencies ==\"\napt-get update -y\napt-get install -y curl git openssl\n\necho \"== [Calagopus Installer] -- Configuring Working Directory ==\"\nmkdir -p /mnt/server\ncd /mnt/server\ngit config --global --add safe.directory /mnt/server\n\nBRANCH=\"${VERSION:-main}\"\nREPO=\"https://github.com/Pasta-Devs/Marinara-Engine.git\"\n\necho \"== [Calagopus Installer] -- Fetching Pasta-Devs/Marinara-Engine, ${BRANCH} branch ==\"\n[ -d .git ] || git init -q\ngit remote add origin \"$REPO\" 2>/dev/null || git remote set-url origin \"$REPO\"\ngit fetch --depth 1 origin \"$BRANCH\"\ngit checkout -f -B \"$BRANCH\" FETCH_HEAD\ngrep -qxF '.trash/' .git/info/exclude || echo '.trash/' >> .git/info/exclude\n\necho \"== [Calagopus Installer] -- Admin Secret ==\"\ntouch .env\nif grep -q '^ADMIN_SECRET=' .env; then\n    echo \"Existing ADMIN_SECRET found in .env, keeping it.\"\nelse\n    ADMIN_SECRET=$(openssl rand -base64 32)\n    echo \"ADMIN_SECRET=$ADMIN_SECRET\" >> .env\n    echo \"!!! CRITICAL !!!\"\n    echo \"Admin secret below! Make sure to copy this to put it in your panel!\"\n    echo \"ADMIN_SECRET=$ADMIN_SECRET\"\n    echo \"You can find this in your .env file later if you forget it.\"\nfi\n\necho \"== [Calagopus Installer] -- Preparing Executable ==\"\nchmod +x start.sh\n\necho \"== [Calagopus Installer] -- Installation Complete ==\"",
       "container": "ghcr.io/pelican-eggs/installers:debian",
       "entrypoint": "/bin/bash"
     }
@@ -42,7 +42,7 @@
       "name": "Allowed IPs",
       "description": "IP Allowlist — comma-separated IPs or CIDRs (e.g. 192.168.1.100,10.0.0.0/24)\nWhen set, all other IPs are blocked. Loopback (127.0.0.1/::1) is always allowed.",
       "env_variable": "IP_ALLOWLIST",
-      "default_value": null,
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "regex:/^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\\s*,\\s*((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?))*$/",
@@ -52,7 +52,7 @@
       "name": "Trusted Hosts",
       "description": "Public/reverse-proxy hostnames accepted by the HTTP Host check. IP addresses, localhost, .local/.home.arpa names, and single-label LAN/container names work automatically. Comma-separated; ports are ignored.",
       "env_variable": "TRUSTED_HOSTS",
-      "default_value": null,
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "string",
@@ -62,7 +62,7 @@
       "name": "Trusted Origins",
       "description": "Add an entry here ONLY for origins the auto-trust does not cover:\n  - A public IP/hostname (e.g. http://203.0.113.10:7831)\n  - A reverse-proxy domain (e.g. https://chat.example.com)\n  - A Tailscale MagicDNS hostname (e.g. http://my-box.tailnet.ts.net:7860)\nComma-separated. Set to * only if you intentionally trust every browser origin that can reach this server.\n",
       "env_variable": "CSRF_TRUSTED_ORIGINS",
-      "default_value": null,
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "string",
@@ -72,7 +72,7 @@
       "name": "Basic Auth Userrname",
       "description": "HTTP Basic Auth — set both BASIC_AUTH_USER and BASIC_AUTH_PASS to require a username/password on every request from non-loopback, non-allowlisted IPs.\nUse a strong, random password and pair with HTTPS (SSL_CERT/SSL_KEY) when exposing the server to the internet.",
       "env_variable": "BASIC_AUTH_USER",
-      "default_value": null,
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "string",
@@ -82,7 +82,7 @@
       "name": "Basic Auth Password",
       "description": "HTTP Basic Auth — set both BASIC_AUTH_USER and BASIC_AUTH_PASS to require a username/password on every request from non-loopback, non-allowlisted IPs.\nUse a strong, random password and pair with HTTPS (SSL_CERT/SSL_KEY) when exposing the server to the internet.",
       "env_variable": "BASIC_AUTH_PASS",
-      "default_value": null,
+      "default_value": "",
       "user_viewable": true,
       "user_editable": true,
       "rules": "string",

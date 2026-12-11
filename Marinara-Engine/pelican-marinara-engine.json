@@ -1,9 +1,5 @@
 {
-  "uuid": "7a361b8b-05c5-4fb7-a870-67c9ee0f1da9",
-  "meta": {
-    "version": "PLCN_v3",
-    "update_url": "https://github.com/Furglitch/eggs/raw/refs/heads/main/Marinara-Engine/pelican-marinara-engine.json"
-  },
+  "uuid": "a63357bb-7ea3-4ad2-b06a-0a40bc139332",
   "name": "Marinara Engine",
   "description": "A local, AI-powered chat, roleplay, and game engine built around one idea: you install it, you run it, and it just works. Oh, and don't forget about the part where you have fun! ALSO, HEY, LOOK, IT'S FREE.",
   "author": "furglitch.githubsecurity.clustered014@passmail.net",
@@ -24,7 +20,7 @@
     "installation": {
       "container": "ghcr.io/pelican-eggs/installers:debian",
       "entrypoint": "/bin/bash",
-      "content": "#!/bin/bash\n\necho \"== [Calagopus Installer] -- Installing Dependencies ==\"\napt-get update -y\napt-get install -y curl git\n\necho \"== [Calagopus Installer] -- Configuring Working Directory ==\"\ncd /mnt/server\ngit config --global --add safe.directory /mnt/server\n\necho \"== [Calagopus Installer] -- Cloning Pasta-Devs/Marinara-Engine, ${VERSION:-main} branch ==\"\ngit clone -b \"${VERSION:-main}\" https://github.com/Pasta-Devs/Marinara-Engine.git .\n\necho \"== [Calagopus Installer] -- Generating Admin Secret ==\"\nADMIN_SECRET=$(openssl rand -base64 32)\necho \"!!! CRITICAL !!!\"\necho \"Admin secret below! Make sure to copy this to put it in your panel!\"\necho \"ADMIN_SECRET=$ADMIN_SECRET\"\necho \"ADMIN_SECRET=$ADMIN_SECRET\" >> ./.env\necho \"You can find this in your .env file later if you forget it.\"\n\necho \"== [Calagopus Installer] -- Preparing Executable ==\"\nchmod +x start.sh\n\necho \"== [Calagopus Installer] -- Installation Complete ==\"\n"
+      "content": "#!/bin/bash\nset -euo pipefail\n\necho \"== [Calagopus Installer] -- Installing Dependencies ==\"\napt-get update -y\napt-get install -y curl git openssl\n\necho \"== [Calagopus Installer] -- Configuring Working Directory ==\"\nmkdir -p /mnt/server\ncd /mnt/server\ngit config --global --add safe.directory /mnt/server\n\nBRANCH=\"${VERSION:-main}\"\nREPO=\"https://github.com/Pasta-Devs/Marinara-Engine.git\"\n\necho \"== [Calagopus Installer] -- Fetching Pasta-Devs/Marinara-Engine, ${BRANCH} branch ==\"\n[ -d .git ] || git init -q\ngit remote add origin \"$REPO\" 2>/dev/null || git remote set-url origin \"$REPO\"\ngit fetch --depth 1 origin \"$BRANCH\"\ngit checkout -f -B \"$BRANCH\" FETCH_HEAD\ngrep -qxF '.trash/' .git/info/exclude || echo '.trash/' >> .git/info/exclude\n\necho \"== [Calagopus Installer] -- Admin Secret ==\"\ntouch .env\nif grep -q '^ADMIN_SECRET=' .env; then\n    echo \"Existing ADMIN_SECRET found in .env, keeping it.\"\nelse\n    ADMIN_SECRET=$(openssl rand -base64 32)\n    echo \"ADMIN_SECRET=$ADMIN_SECRET\" >> .env\n    echo \"!!! CRITICAL !!!\"\n    echo \"Admin secret below! Make sure to copy this to put it in your panel!\"\n    echo \"ADMIN_SECRET=$ADMIN_SECRET\"\n    echo \"You can find this in your .env file later if you forget it.\"\nfi\n\necho \"== [Calagopus Installer] -- Preparing Executable ==\"\nchmod +x start.sh\n\necho \"== [Calagopus Installer] -- Installation Complete ==\""
     }
   },
   "startup_commands": {
