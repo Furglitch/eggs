@@ -4,7 +4,7 @@ Server eggs for various games and programs.
 
 **Current Host:** Calagopus
 
-> Note: Currently, eggs are tested in Calagopus. Calagopus eggs are, in theory, compatible with Pelican. Pterodactyl eggs are exported from Calagopus and are untested.
+> Note: Currently, eggs are tested in Calagopus. Calagopus eggs are, in theory, compatible with Pelican, but are untested. Pterodactyl eggs are exported from Calagopus and are untested.
 
 ### Available Eggs:
 
